@@ -14,6 +14,10 @@ function ProtectedRoute({
 }: ProtectedRouteProps) {
   const { authenticated, roles } = useAuth();
 
+  console.log("Authenticated:", authenticated);
+  console.log("User roles:", roles);
+  console.log("Allowed roles:", allowedRoles);
+
   if (!authenticated) {
     return <Navigate to="/login" replace />;
   }

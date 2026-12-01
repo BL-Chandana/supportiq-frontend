@@ -1,11 +1,29 @@
-import { useAuth } from '../auth/AuthProvider'
 
-import { Box, Paper, Typography, Button, Avatar } from '@mui/material'
+import { useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+
+import { useAuth } from '../auth/AuthProvider'
+import { Box, Paper, Typography, Button } from '@mui/material'
 
 import logo from '../assets/logo.png'
 
 function LoginPage () {
-  const { login } = useAuth()
+  const { login, authenticated, roles } = useAuth()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if (authenticated) {
+      if (roles.includes('CUSTOMER')) {
+        navigate('/customer-dashboard', { replace: true })
+      } else if (
+        roles.some(role =>
+          ['AGENT', 'TEAM_LEAD', 'TENANT_ADMIN', 'PLATFORM_ADMIN'].includes(role)
+        )
+      ) {
+        navigate('/dashboard', { replace: true })
+      }
+    }
+  }, [authenticated, roles, navigate])
 
   return (
     <Box
@@ -26,7 +44,7 @@ function LoginPage () {
           width: '100%',
           maxWidth: '500px',
           borderRadius: '16px',
-          py:"20px",
+          py: '20px',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -59,7 +77,7 @@ function LoginPage () {
         </Typography>
 
         <Button
-          onClick={login}
+          onClick={() => login()}
           disableRipple
           sx={{
             fontSize: '16px',

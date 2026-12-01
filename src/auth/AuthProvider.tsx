@@ -40,6 +40,12 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   useEffect(() => {
     initializeKeycloak()
       .then((isAuthenticated: boolean) => {
+      const userRoles = isAuthenticated ? getUserRoles() : [];
+
+      console.log("Authenticated:", isAuthenticated);
+      console.log("Roles received from Keycloak:", userRoles);
+      console.log("Has CUSTOMER role:", userRoles.includes("CUSTOMER"));
+      
         setAuthenticated(isAuthenticated);
         setRoles(isAuthenticated ? getUserRoles() : []);
         setInitialized(true);

@@ -28,7 +28,7 @@ export const initializeKeycloak = (): Promise<boolean> => {
 
 export const login = (): Promise<void> => {
   return keycloak.login({
-    redirectUri: `${window.location.origin}/dashboard`,
+    redirectUri: `${window.location.origin}/login`,
   });
 };
 

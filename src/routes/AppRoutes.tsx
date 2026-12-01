@@ -1,29 +1,37 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { Routes, Route } from 'react-router-dom'
 import LoginPage from '../pages/Login'
-import DashBoard from '../pages/dashboard/DashBoard'
 import ProtectedRoute from './ProtectedRoutes'
+import DashboardPage from '../pages/dashboard/DashboardPage'
+import CustomerDashboard from '../pages/dashboard/customer/CustomerDashboard'
 
 const AppRoutes = () => {
   return (
     <Routes>
       <Route path='/login' element={<LoginPage />} />
 
-      {/* Add other routes here */}
       <Route path='/' element={<LoginPage />} />
+
+      <Route
+        path='/customer-dashboard'
+        element={
+          <ProtectedRoute allowedRoles={['CUSTOMER']}>
+            <CustomerDashboard />
+          </ProtectedRoute>
+        }
+      />
 
       <Route
         path='/dashboard'
         element={
           <ProtectedRoute
             allowedRoles={[
-              'CUSTOMER',
               'AGENT',
               'TEAM_LEAD',
               'TENANT_ADMIN',
               'PLATFORM_ADMIN'
             ]}
           >
-            <DashBoard />
+            <DashboardPage />
           </ProtectedRoute>
         }
       />
