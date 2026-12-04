@@ -21,8 +21,8 @@ export interface CreateTicketRequest {
   subject: string
   description: string
   priority: TicketPriority
-  customerEmail: string
-  customerName: string
+  // customerEmail: string
+  // customerName: string
   // source: TicketSource
   file? : File | null
 }
