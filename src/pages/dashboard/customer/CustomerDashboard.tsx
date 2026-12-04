@@ -142,8 +142,8 @@ function CustomerDashboard () {
         subject: subject.trim(),
         description: description.trim(),
         priority: TicketPriority.HIGH,
-        customerEmail: getUserEmail(),
-        customerName: getUserName(),
+        // customerEmail: getUserEmail(),
+        // customerName: getUserName(),
         // source: TicketSource.EMAIL,
         file: file
       }

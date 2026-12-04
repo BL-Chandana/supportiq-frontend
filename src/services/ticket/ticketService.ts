@@ -15,8 +15,8 @@ export const createTicket = async (
   params.append('subject', ticketData.subject)
   params.append('description', ticketData.description)
   params.append('priority', ticketData.priority)
-  params.append('customerEmail', ticketData.customerEmail)
-  params.append('customerName', ticketData.customerName)
+  // params.append('customerEmail', ticketData.customerEmail)
+  // params.append('customerName', ticketData.customerName)
 
   const formData = new FormData()
 
