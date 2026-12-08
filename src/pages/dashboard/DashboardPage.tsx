@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Alert,
   Badge,
@@ -684,6 +685,7 @@ const HorizontalBarChart: React.FC<{ items: { label: string; value: number }[] }
    Dashboard Page Component
    ===================================================================== */
 const DashboardPage: React.FC = () => {
+  const navigate = useNavigate();
   const { tickets, aiLog, portal, notifs: initialNotifs } = useMemo(() => generateSampleData(), []);
   const [notifs, setNotifs] = useState<NotificationItem[]>(initialNotifs);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -823,9 +825,13 @@ const DashboardPage: React.FC = () => {
     }
   };
 
-  const handleNavClick = (id: NavId, label: string) => {
+  const handleNavClick = (id: NavId, label: string) => {//==========================
     setActiveNav(id);
     setMobileNavOpen(false);
+    if (id === 'inbox') {
+      navigate('/inbox');
+      return;
+    }
     if (id !== 'dashboard') {
       setToastMsg(`${label} view is separate — showing Dashboard overview.`);
     }

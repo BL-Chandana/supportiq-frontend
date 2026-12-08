@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
-
 :root {
   --bg: #F2F4F8;
   --surface: #FFFFFF;
@@ -529,6 +527,35 @@
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
+}
+
+/* Sync MUI TextField text, placeholder, and border with light/dark theme variables */
+.siq-app .MuiOutlinedInput-root {
+  color: var(--ink) !important;
+  background-color: var(--surface);
+}
+
+.siq-app .MuiOutlinedInput-input {
+  color: var(--ink) !important;
+  -webkit-text-fill-color: var(--ink) !important;
+}
+
+.siq-app .MuiOutlinedInput-input::placeholder {
+  color: var(--ink) !important;
+  opacity: 0.78 !important;
+  -webkit-text-fill-color: var(--ink) !important;
+}
+
+.siq-app .MuiOutlinedInput-notchedOutline {
+  border-color: var(--line-2) !important;
+}
+
+.siq-app .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
+  border-color: var(--ink-3) !important;
+}
+
+.siq-app .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: var(--primary) !important;
 }
 
 @media (max-width: 960px) {
