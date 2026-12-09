@@ -4,6 +4,7 @@ import ProtectedRoute from './ProtectedRoutes'
 import DashboardPage from '../pages/dashboard/DashboardPage'
 import CustomerDashboard from '../pages/dashboard/customer/CustomerDashboard'
 import InboxPage from '../pages/Inbox'
+import KnowledgebasePage from '../pages/Knowledgebase'
 
 const AppRoutes = () => {
   return (
@@ -50,6 +51,22 @@ const AppRoutes = () => {
             ]}
           >
             <InboxPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path='/kb'
+        element={
+          <ProtectedRoute
+            allowedRoles={[
+              'AGENT',
+              'TEAM_LEAD',
+              'TENANT_ADMIN',
+              'PLATFORM_ADMIN'
+            ]}
+          >
+            <KnowledgebasePage />
           </ProtectedRoute>
         }
       />

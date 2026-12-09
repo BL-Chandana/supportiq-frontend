@@ -830,6 +830,8 @@ const InboxPage: React.FC = () => {
       navigate('/dashboard');
     } else if (id === 'inbox') {
       setSelectedTicketId(null);
+    } else if (id === 'kb') {
+      navigate('/kb');
     } else {
       setToastMsg(`${label} page is coming soon.`);
     }

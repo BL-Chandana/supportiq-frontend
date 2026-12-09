@@ -825,11 +825,15 @@ const DashboardPage: React.FC = () => {
     }
   };
 
-  const handleNavClick = (id: NavId, label: string) => {//==========================
+  const handleNavClick = (id: NavId, label: string) => {
     setActiveNav(id);
     setMobileNavOpen(false);
     if (id === 'inbox') {
       navigate('/inbox');
+      return;
+    }
+    if (id === 'kb') {
+      navigate('/kb');
       return;
     }
     if (id !== 'dashboard') {
