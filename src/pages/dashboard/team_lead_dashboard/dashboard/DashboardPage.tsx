@@ -1,20 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Alert,
-  Badge,
-  Box,
-  ClickAwayListener,
+  Button,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
-  Button,
-  Drawer,
-  IconButton,
-  InputAdornment,
-  Menu,
-  MenuItem,
-  Snackbar,
   Table,
   TableBody,
   TableCell,
@@ -22,21 +12,9 @@ import {
   TableHead,
   TableRow,
   TableSortLabel,
-  TextField,
   Typography,
 } from '@mui/material';
-import MenuIcon from '@mui/icons-material/Menu';
-import SearchIcon from '@mui/icons-material/Search';
-import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
-import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
-import InboxOutlinedIcon from '@mui/icons-material/InboxOutlined';
-import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
-import AccessTimeOutlinedIcon from '@mui/icons-material/AccessTimeOutlined';
-import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
-import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
-import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined';
 import './Dashboard.css';
-import { useAuth } from '../../auth/AuthProvider';
 
 /* =====================================================================
    Types & Reference Data
@@ -45,7 +23,6 @@ type Priority = 'P1' | 'P2' | 'P3' | 'P4';
 type Channel = 'Email' | 'Portal' | 'Widget' | 'API';
 type TicketStatus = 'New' | 'Open' | 'Pending' | 'Resolved' | 'Closed';
 type SlaState = 'On track' | 'At risk' | 'Breached' | 'Paused' | 'Met' | 'Missed';
-type NavId = 'dashboard' | 'inbox' | 'kb' | 'sla' | 'ai-quality' | 'admin';
 
 interface Agent {
   id: number;
@@ -62,33 +39,20 @@ interface Category {
   body: string[];
 }
 
-interface Customer {
-  id: number;
-  name: string;
-  first: string;
-  email: string;
-  plan: string;
-  since: number;
-}
-
 interface Ticket {
   id: number;
   num: string;
   subject: string;
-  cust: Customer;
   ch: Channel;
   status: TicketStatus;
   pri: Priority;
-  conf: number;
-  aiCat: Category;
   cat: Category;
-  team: string | null;
   assignee: number | null;
   frMin: number | null;
   age: number;
-  upd: number;
   missed: boolean;
   csat: number | null;
+  team: string | null;
 }
 
 interface AiLogEntry {
@@ -101,13 +65,6 @@ interface PortalDay {
   day: number;
   asked: number;
   deflected: number;
-}
-
-interface NotificationItem {
-  tid: number;
-  txt: string;
-  at: number;
-  read: boolean;
 }
 
 interface LeaderboardRow {
@@ -151,7 +108,7 @@ const AGENTS: Agent[] = [
   { id: 7, name: 'Rahul Menon', team: 'Tech support', lead: true },
   { id: 8, name: 'Sneha Kulkarni', team: 'Tech support' },
 ];
-const ME = AGENTS[0]; // Priya Nair, Team lead
+const ME = AGENTS[0];
 
 const CATS: Category[] = [
   {
@@ -229,21 +186,13 @@ const CATS: Category[] = [
 ];
 
 /* =====================================================================
-   Deterministic Sample Data Generator (matches prototype)
+   Deterministic Sample Data Generator
    ===================================================================== */
 function formatDur(minutes: number): string {
   const m = Math.round(Math.abs(minutes));
   if (m < 60) return `${m}m`;
   if (m < 1440) return `${Math.floor(m / 60)}h ${m % 60}m`;
   return `${Math.floor(m / 1440)}d ${Math.floor((m % 1440) / 60)}h`;
-}
-
-function formatAgo(minutes: number): string {
-  const m = Math.round(minutes);
-  if (m < 1) return 'just now';
-  if (m < 60) return `${m}m ago`;
-  if (m < 1440) return `${Math.floor(m / 60)}h ago`;
-  return `${Math.floor(m / 1440)}d ago`;
 }
 
 function getSla(t: Ticket): { state: SlaState; txt: string; rem: number | null } {
@@ -284,29 +233,11 @@ function generateSampleData() {
   };
   const round2 = (v: number) => Math.round(v * 100) / 100;
 
-  const firstNames = [
-    'Aditi', 'Karan', 'Neha', 'Vivek', 'Pooja', 'Imran', 'Sana', 'Rajesh', 'Lakshmi', 'Farhan',
-    'Divya', 'Suresh', 'Anjali', 'Deepak', 'Kavya', 'Manish', 'Ritu', 'Abhishek', 'Nandini', 'Gaurav',
-    'Shalini', 'Varun', 'Ishita', 'Tarun', 'Swati', 'Nikhil', 'Bhavna', 'Sameer', 'Prerna', 'Joseph',
-  ];
-  const lastNames = [
-    'Kapoor', 'Reddy', 'Banerjee', 'Kulkarni', 'Fernandes', 'Khan', 'Chatterjee', 'Pillai',
-    'Malhotra', 'Desai', 'Bhatt', 'Gill', 'Saxena', 'Thomas', 'Hegde', 'Mukherjee', 'Ahuja', 'Sharma',
-  ];
-  const customers: Customer[] = [
-    { id: 0, name: 'Rohan Sharma', first: 'Rohan', email: 'rohan.sharma@mail.example', plan: 'Plus', since: 2022 },
-  ];
   for (let i = 1; i < 70; i++) {
-    const f = pick(firstNames);
-    const l = pick(lastNames);
-    customers.push({
-      id: i,
-      name: `${f} ${l}`,
-      first: f,
-      email: `${f}.${l}${i % 5 ? '' : i}`.toLowerCase() + '@mail.example',
-      plan: wpick(['Free', 'Plus', 'Business'], [0.5, 0.35, 0.15]),
-      since: 2018 + Math.floor(rnd() * 8),
-    });
+    rnd();
+    rnd();
+    wpick(['Free', 'Plus', 'Business'], [0.5, 0.35, 0.15]);
+    rnd();
   }
 
   const tickets: Ticket[] = [];
@@ -314,7 +245,7 @@ function generateSampleData() {
     const c = wpick(CATS, [0.22, 0.24, 0.16, 0.14, 0.14, 0.1]);
     const j = Math.floor(rnd() * 4);
     const orderNum = String(4100000 + Math.floor(rnd() * 899999));
-    const cu = i < 4 ? customers[0] : customers[1 + Math.floor(rnd() * 69)];
+    if (i >= 4) rnd();
     const r = rnd();
     const status: TicketStatus =
       i === 0 ? 'Resolved' : i === 1 ? 'Pending' : r < 0.11 ? 'New' : r < 0.4 ? 'Open' : r < 0.52 ? 'Pending' : r < 0.85 ? 'Resolved' : 'Closed';
@@ -328,7 +259,6 @@ function generateSampleData() {
         : status === 'Pending'
         ? Math.round(90 + rnd() * pol.res)
         : Math.round(500 + rnd() * 19400);
-    // Advance PRNG same as prototype for consistent distributions
     if (pri === 'P1') wpick(['Positive', 'Neutral', 'Negative', 'Angry'], [0.02, 0.18, 0.4, 0.4]);
     else wpick(['Positive', 'Neutral', 'Negative', 'Angry'], [0.12, 0.5, 0.28, 0.1]);
 
@@ -344,28 +274,20 @@ function generateSampleData() {
       assignee = team === 'Customer care' && rnd() < 0.55 ? ME.id : pick(members).id;
     }
     const frMin = status === 'New' ? null : Math.max(3, Math.round(Math.min(age * 0.7, pol.frt * (0.12 + rnd() * 1.0))));
-    const msgTimes: number[] = [age];
-    if (frMin != null) msgTimes.push(age - frMin);
-    if (status === 'Pending' && frMin != null) msgTimes.push(Math.round((age - frMin) / 2));
-    if (status === 'Open' && frMin != null && rnd() < 0.5) msgTimes.push(Math.round((age - frMin) * 0.6));
-    if ((status === 'Resolved' || status === 'Closed') && frMin != null) msgTimes.push(Math.max(1, Math.round((age - frMin) * 0.3)));
+    if (status === 'Open' && frMin != null) rnd();
 
     tickets.push({
       id: i,
       num: '',
       subject: c.subj[j].replace('{o}', orderNum),
-      cust: cu,
       ch,
       status,
       pri,
-      conf,
-      aiCat,
       cat: finalCat,
       team,
       assignee,
       frMin,
       age,
-      upd: Math.min(...msgTimes),
       missed: (status === 'Resolved' || status === 'Closed') && rnd() < 0.07,
       csat: (status === 'Resolved' || status === 'Closed') && rnd() < 0.55 ? wpick([1, 2, 3, 4, 5], [0.04, 0.06, 0.12, 0.33, 0.45]) : null,
     });
@@ -385,8 +307,11 @@ function generateSampleData() {
         ['accepted', 'edited', 'rejected', 'nogrounded'],
         [0.4 + (13 - d) * 0.01, 0.26, 0.22 - (13 - d) * 0.008, 0.07]
       );
-      // Advance PRNG for tokens, ms, pii, inj, fail
-      rnd(); rnd(); rnd(); rnd(); rnd();
+      rnd();
+      rnd();
+      rnd();
+      rnd();
+      rnd();
       aiLog.push({ day: d, agent: pick(AGENTS).id, outcome });
     }
   }
@@ -397,22 +322,11 @@ function generateSampleData() {
     portal.push({ day: d, asked, deflected: Math.round(asked * (0.18 + rnd() * 0.12)) });
   }
 
-  const notifs: NotificationItem[] = tickets
-    .filter((t) => OPEN_STATUSES.includes(t.status) && (t.pri === 'P1' || getSla(t).state === 'Breached'))
-    .slice(-5)
-    .reverse()
-    .map((t) => ({
-      tid: t.id,
-      txt: `${t.num} ${getSla(t).state === 'Breached' ? 'breached its SLA' : 'is urgent'}: ${t.subject}`,
-      at: t.upd,
-      read: false,
-    }));
-
-  return { tickets, aiLog, portal, notifs };
+  return { tickets, aiLog, portal };
 }
 
 /* =====================================================================
-   Chart Helpers (Pure React + SVG, zero external chart libraries)
+   Chart Helpers (Pure React + SVG)
    ===================================================================== */
 const calcMean = (arr: (number | null)[]): number | null => {
   const valid = arr.filter((x): x is number => x != null && !Number.isNaN(x));
@@ -550,15 +464,17 @@ const SlaLineChart: React.FC<{ labels: string[]; values: (number | null)[] }> = 
   const plotW = w - pad.left - pad.right;
   const plotH = h - pad.top - pad.bottom;
 
-  const pts = values
-    .map((v, i) => ({
-      i,
-      v,
-      x: pad.left + (i / Math.max(1, labels.length - 1)) * plotW,
-      y: v == null ? null : pad.top + plotH - (v / 100) * plotH,
-    }));
+  const pts = values.map((v, i) => ({
+    i,
+    v,
+    x: pad.left + (i / Math.max(1, labels.length - 1)) * plotW,
+    y: v == null ? null : pad.top + plotH - (v / 100) * plotH,
+  }));
 
-  const polylinePts = pts.filter((p): p is { i: number; v: number; x: number; y: number } => p.y != null).map((p) => `${p.x},${p.y}`).join(' ');
+  const polylinePts = pts
+    .filter((p): p is { i: number; v: number; x: number; y: number } => p.y != null)
+    .map((p) => `${p.x},${p.y}`)
+    .join(' ');
 
   return (
     <div className="siq-chart-box">
@@ -580,13 +496,7 @@ const SlaLineChart: React.FC<{ labels: string[]; values: (number | null)[] }> = 
           )}
           {pts.map((p, idx) => (
             <g key={labels[idx]} onMouseEnter={() => setHoverIdx(idx)}>
-              <rect
-                x={p.x - plotW / labels.length / 2}
-                y={pad.top}
-                width={plotW / labels.length}
-                height={plotH}
-                fill="transparent"
-              />
+              <rect x={p.x - plotW / labels.length / 2} y={pad.top} width={plotW / labels.length} height={plotH} fill="transparent" />
               {p.y != null && (
                 <circle
                   cx={p.x}
@@ -614,7 +524,9 @@ const SlaLineChart: React.FC<{ labels: string[]; values: (number | null)[] }> = 
             }}
           >
             <div style={{ fontWeight: 700 }}>{labels[hoverIdx]}</div>
-            <div>SLA met: <b>{values[hoverIdx] == null ? 'No closed tickets' : `${values[hoverIdx]}%`}</b></div>
+            <div>
+              SLA met: <b>{values[hoverIdx] == null ? 'No closed tickets' : `${values[hoverIdx]}%`}</b>
+            </div>
           </div>
         )}
       </div>
@@ -681,21 +593,13 @@ const HorizontalBarChart: React.FC<{ items: { label: string; value: number }[] }
 };
 
 /* =====================================================================
-   Dashboard Page Component
+   Dashboard Page Component (Content Only — Rendered inside WorkspaceLayout)
    ===================================================================== */
 const DashboardPage: React.FC = () => {
-  const { tickets, aiLog, portal, notifs: initialNotifs } = useMemo(() => generateSampleData(), []);
-  const [notifs, setNotifs] = useState<NotificationItem[]>(initialNotifs);
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [activeNav, setActiveNav] = useState<NavId>('dashboard');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [notifAnchor, setNotifAnchor] = useState<HTMLElement | null>(null);
-  const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
+  const { tickets, aiLog, portal } = useMemo(() => generateSampleData(), []);
   const [riskModalOpen, setRiskModalOpen] = useState(false);
   const [sortBy, setSortBy] = useState<SortKey>('solved');
   const [sortAsc, setSortAsc] = useState(false);
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const days = useMemo(() => Array.from({ length: 14 }, (_, i) => 13 - i), []);
   const dayLabels = useMemo(() => days.map((d) => dayLabel(d)), [days]);
@@ -710,8 +614,6 @@ const DashboardPage: React.FC = () => {
     const draftsUsed = aiLog.filter((x) => x.outcome === 'accepted' || x.outcome === 'edited').length;
     const asked = portal.reduce((s, x) => s + x.asked, 0);
     const deflected = portal.reduce((s, x) => s + x.deflected, 0);
-    const myOpenCount = open.filter((t) => t.assignee === ME.id).length;
-    const breachedCount = open.filter((t) => getSla(t).state === 'Breached').length;
 
     return {
       open,
@@ -725,8 +627,6 @@ const DashboardPage: React.FC = () => {
       draftsUsed,
       asked,
       deflected,
-      myOpenCount,
-      breachedCount,
     };
   }, [tickets, aiLog, portal]);
 
@@ -795,25 +695,6 @@ const DashboardPage: React.FC = () => {
     });
   }, [tickets, aiLog, sortBy, sortAsc]);
 
-  const searchResults = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (q.length < 2) return [];
-    return tickets
-      .filter((t) => `${t.num} ${t.subject} ${t.cust.name}`.toLowerCase().includes(q))
-      .slice(0, 8);
-  }, [searchQuery, tickets]);
-
-  const unreadNotifs = notifs.filter((n) => !n.read).length;
-
-  const navItems: { id: NavId; label: string; icon: React.ReactNode; count?: number }[] = [
-    { id: 'dashboard', label: 'Dashboard', icon: <DashboardOutlinedIcon fontSize="small" /> },
-    { id: 'inbox', label: 'Inbox', icon: <InboxOutlinedIcon fontSize="small" />, count: metrics.myOpenCount },
-    { id: 'kb', label: 'Knowledge base', icon: <MenuBookOutlinedIcon fontSize="small" /> },
-    { id: 'sla', label: 'SLA monitor', icon: <AccessTimeOutlinedIcon fontSize="small" />, count: metrics.breachedCount },
-    { id: 'ai-quality', label: 'AI quality', icon: <AutoAwesomeOutlinedIcon fontSize="small" /> },
-    { id: 'admin', label: 'Settings', icon: <SettingsOutlinedIcon fontSize="small" /> },
-  ];
-
   const handleSort = (key: SortKey) => {
     if (sortBy === key) {
       setSortAsc(!sortAsc);
@@ -823,408 +704,171 @@ const DashboardPage: React.FC = () => {
     }
   };
 
-  const handleNavClick = (id: NavId, label: string) => {
-    setActiveNav(id);
-    setMobileNavOpen(false);
-    if (id !== 'dashboard') {
-      setToastMsg(`${label} view is separate — showing Dashboard overview.`);
-    }
-  };
-
-  const handleNotifClick = (index: number) => {
-    const item = notifs[index];
-    setNotifs((prev) => prev.map((n, i) => (i === index ? { ...n, read: true } : n)));
-    setNotifAnchor(null);
-    const found = tickets.find((t) => t.id === item.tid);
-    if (found) setSelectedTicket(found);
-  };
-
-  const renderRail = () => (
-    <>
-      {navItems.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          className={`siq-rail-item ${activeNav === item.id ? 'is-active' : ''}`}
-          aria-current={activeNav === item.id ? 'page' : undefined}
-          onClick={() => handleNavClick(item.id, item.label)}
-        >
-          <span className="siq-rail-icon">{item.icon}</span>
-          <span>{item.label}</span>
-          {item.count ? <span className="siq-rail-cnt">{item.count}</span> : null}
-        </button>
-      ))}
-      <p className="siq-rail-foot">
-        SupportIQ Team Lead Workspace · Sample data connected for dashboard preview.
-      </p>
-    </>
-  );
-
-    const {logout} = useAuth();
-
-
   return (
-    <Box className="siq-app">
-      {/* Sticky Header (No View-as dropdown — Team lead only) */}
-      <header className="siq-top">
-        <IconButton
-          className="siq-icon-btn siq-menu-btn"
-          aria-label="Open navigation"
-          onClick={() => setMobileNavOpen(true)}
-        >
-          <MenuIcon fontSize="small" />
-        </IconButton>
-
-        <div className="siq-brand">
-          <div className="siq-logo" aria-hidden="true">
-            <ForumOutlinedIcon sx={{ fontSize: 18 }} />
-          </div>
-          <div>
-            <h1 className="siq-brand-title">SupportIQ</h1>
-            <small className="siq-brand-sub">{TENANT} · support workspace</small>
-          </div>
+    <>
+      <div className="siq-ph">
+        <div>
+          <h2>Support overview</h2>
+          <p className="siq-sub">{TENANT} · last 14 days · all teams</p>
         </div>
-
-        <div className="siq-top-right">
-          <ClickAwayListener onClickAway={() => setSearchOpen(false)}>
-            <div className="siq-search-wrap">
-              <TextField
-                size="small"
-                fullWidth
-                type="search"
-                value={searchQuery}
-                placeholder="Find a ticket or customer"
-                aria-label="Find a ticket by number, subject or customer"
-                onFocus={() => searchQuery.trim().length >= 2 && setSearchOpen(true)}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setSearchOpen(e.target.value.trim().length >= 2);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape') setSearchOpen(false);
-                  if (e.key === 'Enter' && searchResults.length > 0) {
-                    setSelectedTicket(searchResults[0]);
-                    setSearchOpen(false);
-                    setSearchQuery('');
-                  }
-                }}
-                slotProps={{
-                  input: {
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <SearchIcon sx={{ fontSize: 18, color: 'var(--ink-3)' }} />
-                      </InputAdornment>
-                    ),
-                    sx: {
-                      height: 36,
-                      fontSize: 14,
-                      borderRadius: '6px',
-                      backgroundColor: 'var(--surface)',
-                      color: 'var(--ink)',
-                    },
-                  },
-                }}
-              />
-              {searchOpen && (
-                <div className="siq-search-dropdown">
-                  {searchResults.length ? (
-                    searchResults.map((t) => (
-                      <button
-                        key={t.id}
-                        type="button"
-                        className="siq-search-item"
-                        onClick={() => {
-                          setSelectedTicket(t);
-                          setSearchOpen(false);
-                          setSearchQuery('');
-                        }}
-                      >
-                        <span>
-                          {t.subject}
-                          <br />
-                          <span style={{ fontSize: 12, color: 'var(--ink-2)' }}>{t.cust.name}</span>
-                        </span>
-                        <span className="siq-mono" style={{ color: 'var(--ink-2)' }}>{t.num}</span>
-                      </button>
-                    ))
-                  ) : (
-                    <Typography sx={{ m: '8px 10px', fontSize: 13, color: 'var(--ink-2)' }}>
-                      No tickets match.
-                    </Typography>
-                  )}
-                </div>
-              )}
-            </div>
-          </ClickAwayListener>
-
-          <Badge
-            badgeContent={unreadNotifs || null}
-            color="error"
-            overlap="rectangular"
-            sx={{ '& .MuiBadge-badge': { fontSize: 10.5, fontWeight: 700, minWidth: 16, height: 16 } }}
-          >
-            <IconButton
-              className="siq-icon-btn"
-              aria-label="Notifications"
-              onClick={(e) => setNotifAnchor(e.currentTarget)}
-            >
-              <NotificationsNoneIcon fontSize="small" />
-            </IconButton>
-          </Badge>
-
-          <Menu
-            anchorEl={notifAnchor}
-            open={Boolean(notifAnchor)}
-            onClose={() => setNotifAnchor(null)}
-            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-            transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-            slotProps={{ paper: { sx: { width: 330, maxHeight: 340, mt: 0.5 } } }}
-          >
-            {notifs.length ? (
-              notifs.map((n, idx) => (
-                <MenuItem
-                  key={n.tid}
-                  onClick={() => handleNotifClick(idx)}
-                  sx={{ whiteSpace: 'normal', alignItems: 'flex-start', flexDirection: 'column', py: 1 }}
-                >
-                  <Typography sx={{ fontSize: 13, fontWeight: n.read ? 500 : 700 }}>
-                    {n.txt}
-                  </Typography>
-                  <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
-                    {formatAgo(n.at)}
-                  </Typography>
-                </MenuItem>
-              ))
-            ) : (
-              <MenuItem disabled>No notifications.</MenuItem>
-            )}
-          </Menu>
-
-          <div className="siq-role-badge" aria-label="Signed in role">
-            <span className="siq-role-dot" aria-hidden="true" />
-            <span>Team lead ({ME.name})</span>
-          </div>
-          <button onClick={logout}>Logout</button>
-        </div>
-      </header>
-
-      {/* Mobile Drawer */}
-      <Drawer
-        anchor="left"
-        open={mobileNavOpen}
-        onClose={() => setMobileNavOpen(false)}
-        slotProps={{ paper: { sx: { width: 248, p: 1.5, background: 'var(--surface)', color: 'var(--ink)' } } }}
-      >
-        <nav aria-label="Main mobile navigation">{renderRail()}</nav>
-      </Drawer>
-
-      {/* App Shell */}
-      <div className="siq-shell">
-        <nav className="siq-rail siq-rail-desktop" aria-label="Main">
-          {renderRail()}
-        </nav>
-
-        <main className="siq-main">
-          <div className="siq-ph">
-            <div>
-              <h2>Support overview</h2>
-              <p className="siq-sub">{TENANT} · last 14 days · all teams</p>
-            </div>
-          </div>
-
-          {/* 7 KPI Cards */}
-          <div className="siq-kpis">
-            <div
-              className={`siq-kpi is-click ${metrics.atRiskTickets.length ? 'is-wn' : ''}`}
-              role="button"
-              tabIndex={0}
-              onClick={() => setRiskModalOpen(true)}
-              onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setRiskModalOpen(true)}
-            >
-              <span className="siq-kpi-label">Open tickets</span>
-              <b className="siq-kpi-value">{metrics.open.length}</b>
-              <span className="siq-kpi-sub">{metrics.atRiskTickets.length} at risk or breached</span>
-            </div>
-
-            <div className="siq-kpi">
-              <span className="siq-kpi-label">New today</span>
-              <b className="siq-kpi-value">{metrics.todayCount}</b>
-              <span className="siq-kpi-sub">across all channels</span>
-            </div>
-
-            <div className="siq-kpi">
-              <span className="siq-kpi-label">Median first response</span>
-              <b className="siq-kpi-value">{metrics.medianFr != null ? formatDur(metrics.medianFr) : '—'}</b>
-              <span className="siq-kpi-sub">calendar time in this prototype</span>
-            </div>
-
-            <div className="siq-kpi is-ok">
-              <span className="siq-kpi-label">SLA compliance</span>
-              <b className="siq-kpi-value">{pctTxt(metrics.metCount, metrics.doneCount)}</b>
-              <span className="siq-kpi-sub">
-                {metrics.metCount} of {metrics.doneCount} closed tickets
-              </span>
-            </div>
-
-            <div className="siq-kpi">
-              <span className="siq-kpi-label">CSAT</span>
-              <b className="siq-kpi-value">{fmtNum(metrics.csat, 2)}</b>
-              <span className="siq-kpi-sub">out of 5</span>
-            </div>
-
-            <div className="siq-kpi">
-              <span className="siq-kpi-label">AI drafts used</span>
-              <b className="siq-kpi-value">{pctTxt(metrics.draftsUsed, metrics.draftsTotal)}</b>
-              <span className="siq-kpi-sub">{metrics.draftsTotal} drafts generated</span>
-            </div>
-
-            <div className="siq-kpi">
-              <span className="siq-kpi-label">Portal deflection</span>
-              <b className="siq-kpi-value">{pctTxt(metrics.deflected, metrics.asked)}</b>
-              <span className="siq-kpi-sub">
-                {metrics.deflected} of {metrics.asked} questions
-              </span>
-            </div>
-          </div>
-
-          {/* Charts Row 1 */}
-          <div className="siq-grid">
-            <section className="siq-card">
-              <div className="siq-card-h">
-                <h3>New tickets by day and channel</h3>
-              </div>
-              <StackedBarChart labels={dayLabels} series={channelChartSeries} />
-            </section>
-
-            <section className="siq-card">
-              <div className="siq-card-h">
-                <h3>SLA compliance by day</h3>
-              </div>
-              <SlaLineChart labels={dayLabels} values={slaDailyValues} />
-              <p className="siq-card-f">Share of closed tickets that met their SLA, by the day they were created.</p>
-            </section>
-          </div>
-
-          {/* Charts Row 2 */}
-          <div className="siq-grid">
-            <section className="siq-card">
-              <div className="siq-card-h">
-                <h3>Open backlog by priority</h3>
-              </div>
-              <StackedBarChart
-                short
-                labels={PRIORITIES.map((p) => `${p} ${PRI_NAME[p]}`)}
-                series={backlogSeries}
-                onBarClick={() => setRiskModalOpen(true)}
-              />
-              <p className="siq-card-f">Click a bar to open the at-risk queue.</p>
-            </section>
-
-            <section className="siq-card">
-              <div className="siq-card-h">
-                <h3>Top categories</h3>
-              </div>
-              <HorizontalBarChart items={categoryItems} />
-              <p className="siq-card-f">Final category after any agent override.</p>
-            </section>
-          </div>
-
-          {/* Agent Leaderboard Table */}
-          <section className="siq-card">
-            <div className="siq-card-h">
-              <h3>Agent leaderboard</h3>
-            </div>
-            <TableContainer className="siq-table-wrap">
-              <Table size="small" aria-label="Agent leaderboard">
-                <TableHead className="siq-table-head">
-                  <TableRow>
-                    <TableCell>
-                      <TableSortLabel active={sortBy === 'name'} direction={sortBy === 'name' && !sortAsc ? 'desc' : 'asc'} onClick={() => handleSort('name')}>
-                        Agent
-                      </TableSortLabel>
-                    </TableCell>
-                    <TableCell align="right">
-                      <TableSortLabel active={sortBy === 'open'} direction={sortBy === 'open' && !sortAsc ? 'desc' : 'asc'} onClick={() => handleSort('open')}>
-                        Open
-                      </TableSortLabel>
-                    </TableCell>
-                    <TableCell align="right">
-                      <TableSortLabel active={sortBy === 'solved'} direction={sortBy === 'solved' && !sortAsc ? 'desc' : 'asc'} onClick={() => handleSort('solved')}>
-                        Solved (14d)
-                      </TableSortLabel>
-                    </TableCell>
-                    <TableCell align="right">
-                      <TableSortLabel active={sortBy === 'fr'} direction={sortBy === 'fr' && !sortAsc ? 'desc' : 'asc'} onClick={() => handleSort('fr')}>
-                        Median first response
-                      </TableSortLabel>
-                    </TableCell>
-                    <TableCell align="right">
-                      <TableSortLabel active={sortBy === 'csat'} direction={sortBy === 'csat' && !sortAsc ? 'desc' : 'asc'} onClick={() => handleSort('csat')}>
-                        CSAT
-                      </TableSortLabel>
-                    </TableCell>
-                    <TableCell align="right">
-                      <TableSortLabel active={sortBy === 'ai'} direction={sortBy === 'ai' && !sortAsc ? 'desc' : 'asc'} onClick={() => handleSort('ai')}>
-                        AI drafts used
-                      </TableSortLabel>
-                    </TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody className="siq-table-body">
-                  {leaderboard.map((row) => (
-                    <TableRow key={row.id} hover>
-                      <TableCell>
-                        <strong>{row.name}</strong>
-                        <div style={{ fontSize: 12, color: 'var(--ink-2)' }}>{row.team}</div>
-                      </TableCell>
-                      <TableCell className="siq-num">{row.open}</TableCell>
-                      <TableCell className="siq-num">{row.solved}</TableCell>
-                      <TableCell className="siq-num">{row.fr == null ? '—' : formatDur(row.fr)}</TableCell>
-                      <TableCell className="siq-num">{fmtNum(row.csat, 1)}</TableCell>
-                      <TableCell className="siq-num">{row.ai == null ? '—' : `${row.ai}%`}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          </section>
-        </main>
       </div>
 
-      {/* Ticket Quick Preview Dialog (from Search or Notifications) */}
-      <Dialog open={Boolean(selectedTicket)} onClose={() => setSelectedTicket(null)} maxWidth="sm" fullWidth>
-        {selectedTicket && (
-          <>
-            <DialogTitle sx={{ pb: 1 }}>
-              <span className="siq-mono" style={{ color: 'var(--ink-2)', fontSize: 13, marginRight: 8 }}>
-                {selectedTicket.num}
-              </span>
-              {selectedTicket.subject}
-            </DialogTitle>
-            <DialogContent dividers>
-              <Box sx={{ display: 'grid', gridTemplateColumns: '120px 1fr', gap: 1, fontSize: 13.5 }}>
-                <span style={{ color: 'var(--ink-2)' }}>Customer</span>
-                <b>{selectedTicket.cust.name} ({selectedTicket.cust.plan})</b>
-                <span style={{ color: 'var(--ink-2)' }}>Channel</span>
-                <span>{selectedTicket.ch}</span>
-                <span style={{ color: 'var(--ink-2)' }}>Priority</span>
-                <span>{selectedTicket.pri} {PRI_NAME[selectedTicket.pri]}</span>
-                <span style={{ color: 'var(--ink-2)' }}>Status</span>
-                <span>{selectedTicket.status}</span>
-                <span style={{ color: 'var(--ink-2)' }}>Team</span>
-                <span>{selectedTicket.team ?? 'Needs triage'}</span>
-                <span style={{ color: 'var(--ink-2)' }}>SLA</span>
-                <span>{getSla(selectedTicket).state} — {getSla(selectedTicket).txt}</span>
-              </Box>
-            </DialogContent>
-            <DialogActions>
-              <Button onClick={() => setSelectedTicket(null)} variant="contained" size="small">
-                Close
-              </Button>
-            </DialogActions>
-          </>
-        )}
-      </Dialog>
+      {/* 7 KPI Cards */}
+      <div className="siq-kpis">
+        <div
+          className={`siq-kpi is-click ${metrics.atRiskTickets.length ? 'is-wn' : ''}`}
+          role="button"
+          tabIndex={0}
+          onClick={() => setRiskModalOpen(true)}
+          onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setRiskModalOpen(true)}
+        >
+          <span className="siq-kpi-label">Open tickets</span>
+          <b className="siq-kpi-value">{metrics.open.length}</b>
+          <span className="siq-kpi-sub">{metrics.atRiskTickets.length} at risk or breached</span>
+        </div>
+
+        <div className="siq-kpi">
+          <span className="siq-kpi-label">New today</span>
+          <b className="siq-kpi-value">{metrics.todayCount}</b>
+          <span className="siq-kpi-sub">across all channels</span>
+        </div>
+
+        <div className="siq-kpi">
+          <span className="siq-kpi-label">Median first response</span>
+          <b className="siq-kpi-value">{metrics.medianFr != null ? formatDur(metrics.medianFr) : '—'}</b>
+          <span className="siq-kpi-sub">calendar time in this prototype</span>
+        </div>
+
+        <div className="siq-kpi is-ok">
+          <span className="siq-kpi-label">SLA compliance</span>
+          <b className="siq-kpi-value">{pctTxt(metrics.metCount, metrics.doneCount)}</b>
+          <span className="siq-kpi-sub">
+            {metrics.metCount} of {metrics.doneCount} closed tickets
+          </span>
+        </div>
+
+        <div className="siq-kpi">
+          <span className="siq-kpi-label">CSAT</span>
+          <b className="siq-kpi-value">{fmtNum(metrics.csat, 2)}</b>
+          <span className="siq-kpi-sub">out of 5</span>
+        </div>
+
+        <div className="siq-kpi">
+          <span className="siq-kpi-label">AI drafts used</span>
+          <b className="siq-kpi-value">{pctTxt(metrics.draftsUsed, metrics.draftsTotal)}</b>
+          <span className="siq-kpi-sub">{metrics.draftsTotal} drafts generated</span>
+        </div>
+
+        <div className="siq-kpi">
+          <span className="siq-kpi-label">Portal deflection</span>
+          <b className="siq-kpi-value">{pctTxt(metrics.deflected, metrics.asked)}</b>
+          <span className="siq-kpi-sub">
+            {metrics.deflected} of {metrics.asked} questions
+          </span>
+        </div>
+      </div>
+
+      {/* Charts Row 1 */}
+      <div className="siq-grid">
+        <section className="siq-card">
+          <div className="siq-card-h">
+            <h3>New tickets by day and channel</h3>
+          </div>
+          <StackedBarChart labels={dayLabels} series={channelChartSeries} />
+        </section>
+
+        <section className="siq-card">
+          <div className="siq-card-h">
+            <h3>SLA compliance by day</h3>
+          </div>
+          <SlaLineChart labels={dayLabels} values={slaDailyValues} />
+          <p className="siq-card-f">Share of closed tickets that met their SLA, by the day they were created.</p>
+        </section>
+      </div>
+
+      {/* Charts Row 2 */}
+      <div className="siq-grid">
+        <section className="siq-card">
+          <div className="siq-card-h">
+            <h3>Open backlog by priority</h3>
+          </div>
+          <StackedBarChart
+            short
+            labels={PRIORITIES.map((p) => `${p} ${PRI_NAME[p]}`)}
+            series={backlogSeries}
+            onBarClick={() => setRiskModalOpen(true)}
+          />
+          <p className="siq-card-f">Click a bar to open the at-risk queue.</p>
+        </section>
+
+        <section className="siq-card">
+          <div className="siq-card-h">
+            <h3>Top categories</h3>
+          </div>
+          <HorizontalBarChart items={categoryItems} />
+          <p className="siq-card-f">Final category after any agent override.</p>
+        </section>
+      </div>
+
+      {/* Agent Leaderboard Table */}
+      <section className="siq-card">
+        <div className="siq-card-h">
+          <h3>Agent leaderboard</h3>
+        </div>
+        <TableContainer className="siq-table-wrap">
+          <Table size="small" aria-label="Agent leaderboard">
+            <TableHead className="siq-table-head">
+              <TableRow>
+                <TableCell>
+                  <TableSortLabel active={sortBy === 'name'} direction={sortBy === 'name' && !sortAsc ? 'desc' : 'asc'} onClick={() => handleSort('name')}>
+                    Agent
+                  </TableSortLabel>
+                </TableCell>
+                <TableCell align="right">
+                  <TableSortLabel active={sortBy === 'open'} direction={sortBy === 'open' && !sortAsc ? 'desc' : 'asc'} onClick={() => handleSort('open')}>
+                    Open
+                  </TableSortLabel>
+                </TableCell>
+                <TableCell align="right">
+                  <TableSortLabel active={sortBy === 'solved'} direction={sortBy === 'solved' && !sortAsc ? 'desc' : 'asc'} onClick={() => handleSort('solved')}>
+                    Solved (14d)
+                  </TableSortLabel>
+                </TableCell>
+                <TableCell align="right">
+                  <TableSortLabel active={sortBy === 'fr'} direction={sortBy === 'fr' && !sortAsc ? 'desc' : 'asc'} onClick={() => handleSort('fr')}>
+                    Median first response
+                  </TableSortLabel>
+                </TableCell>
+                <TableCell align="right">
+                  <TableSortLabel active={sortBy === 'csat'} direction={sortBy === 'csat' && !sortAsc ? 'desc' : 'asc'} onClick={() => handleSort('csat')}>
+                    CSAT
+                  </TableSortLabel>
+                </TableCell>
+                <TableCell align="right">
+                  <TableSortLabel active={sortBy === 'ai'} direction={sortBy === 'ai' && !sortAsc ? 'desc' : 'asc'} onClick={() => handleSort('ai')}>
+                    AI drafts used
+                  </TableSortLabel>
+                </TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody className="siq-table-body">
+              {leaderboard.map((row) => (
+                <TableRow key={row.id} hover>
+                  <TableCell>
+                    <strong>{row.name}</strong>
+                    <div style={{ fontSize: 12, color: 'var(--ink-2)' }}>{row.team}</div>
+                  </TableCell>
+                  <TableCell className="siq-num">{row.open}</TableCell>
+                  <TableCell className="siq-num">{row.solved}</TableCell>
+                  <TableCell className="siq-num">{row.fr == null ? '—' : formatDur(row.fr)}</TableCell>
+                  <TableCell className="siq-num">{fmtNum(row.csat, 1)}</TableCell>
+                  <TableCell className="siq-num">{row.ai == null ? '—' : `${row.ai}%`}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </section>
 
       {/* At-Risk / Breached Tickets Dialog */}
       <Dialog open={riskModalOpen} onClose={() => setRiskModalOpen(false)} maxWidth="md" fullWidth>
@@ -1248,10 +892,14 @@ const DashboardPage: React.FC = () => {
                   return (
                     <TableRow key={t.id}>
                       <TableCell>
-                        <span className="siq-mono" style={{ marginRight: 6, color: 'var(--ink-2)' }}>{t.num}</span>
+                        <span className="siq-mono" style={{ marginRight: 6, color: 'var(--ink-2)' }}>
+                          {t.num}
+                        </span>
                         <strong>{t.subject}</strong>
                       </TableCell>
-                      <TableCell>{t.pri} {PRI_NAME[t.pri]}</TableCell>
+                      <TableCell>
+                        {t.pri} {PRI_NAME[t.pri]}
+                      </TableCell>
                       <TableCell>{t.team ?? 'Needs triage'}</TableCell>
                       <TableCell>
                         <span
@@ -1277,13 +925,7 @@ const DashboardPage: React.FC = () => {
           </Button>
         </DialogActions>
       </Dialog>
-
-      <Snackbar open={Boolean(toastMsg)} autoHideDuration={3000} onClose={() => setToastMsg(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}>
-        <Alert severity="info" onClose={() => setToastMsg(null)} variant="filled">
-          {toastMsg}
-        </Alert>
-      </Snackbar>
-    </Box>
+    </>
   );
 };
 
