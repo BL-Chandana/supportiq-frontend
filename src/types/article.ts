@@ -34,5 +34,6 @@ export interface CreateArticleRequest {
   bodyMd: string;
   category: string;
   visibility: Article['visibility'];
+  status: string
 }
 

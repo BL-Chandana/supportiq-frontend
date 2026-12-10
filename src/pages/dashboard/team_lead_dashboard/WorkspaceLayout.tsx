@@ -287,7 +287,7 @@ const WorkspaceLayout: React.FC = () => {
     { id: 'dashboard', label: 'Dashboard', path: '/dashboard', icon: <DashboardOutlinedIcon fontSize="small" /> },
     { id: 'inbox', label: 'Inbox', path: '/inbox', icon: <InboxOutlinedIcon fontSize="small" />, count: headerData.myOpenCount },
     { id: 'kb', label: 'Knowledge base', path: '/knowledge_base', icon: <MenuBookOutlinedIcon fontSize="small" /> },
-    { id: 'sla', label: 'SLA monitor', icon: <AccessTimeOutlinedIcon fontSize="small" />, count: headerData.breachedCount },
+    { id: 'sla', label: 'SLA monitor',path: "/sla_monitoring", icon: <AccessTimeOutlinedIcon fontSize="small" />, count: headerData.breachedCount },
     { id: 'ai-quality', label: 'AI quality', icon: <AutoAwesomeOutlinedIcon fontSize="small" /> },
     { id: 'settings',path:"/settings", label: 'Settings', icon: <SettingsOutlinedIcon fontSize="small" /> },
   ];
