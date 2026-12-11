@@ -24,7 +24,8 @@ export interface CreateTicketRequest {
   // customerEmail: string
   // customerName: string
   // source: TicketSource
-  file? : File | null
+  file? : File | null,
+  category: string
 }
 
 export interface TicketResponse {

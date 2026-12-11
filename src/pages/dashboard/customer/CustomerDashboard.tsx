@@ -159,6 +159,7 @@ function CustomerDashboard () {
         // customerEmail: getUserEmail(),
         // customerName: getUserName(),
         // source: TicketSource.EMAIL,
+        category: topic,
         file: file
       }
 
