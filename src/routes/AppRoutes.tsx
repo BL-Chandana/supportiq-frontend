@@ -8,6 +8,7 @@ import InboxPage from '../pages/dashboard/team_lead_dashboard/inbox/Inbox'
 import KnowledgebasePage from '../pages/dashboard/team_lead_dashboard/knowledge_base/Knowledgebase'
 import WorkspaceLayout from '../pages/dashboard/team_lead_dashboard/WorkspaceLayout'
 import SLAMonitor from '../pages/dashboard/team_lead_dashboard/slamonitering/SLAMonitor'
+import AIquality from '../pages/dashboard/team_lead_dashboard/aiquality/AIquality'
 
 const AppRoutes = () => {
   return (
@@ -44,6 +45,7 @@ const AppRoutes = () => {
         <Route path='/knowledge_base' element={<KnowledgebasePage />} />
         <Route path='/settings' element={<Settings />} />
         <Route path='/sla_monitoring' element={<SLAMonitor />} />
+        <Route path='/ai_quality' element={<AIquality />} />
       </Route>
     </Routes>
   )

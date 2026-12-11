@@ -268,7 +268,7 @@ const WorkspaceLayout: React.FC = () => {
     if (location.pathname.startsWith('/inbox')) return 'inbox';
     if (location.pathname.startsWith('/knowledge_base')) return 'kb';
     if (location.pathname.startsWith('/sla')) return 'sla';
-    if (location.pathname.startsWith('/ai-quality')) return 'ai-quality';
+    if (location.pathname.startsWith('/ai_quality')) return 'ai-quality';
     if (location.pathname.startsWith('/settings')) return 'settings';
     return 'dashboard';
   }, [location.pathname]);
@@ -288,7 +288,7 @@ const WorkspaceLayout: React.FC = () => {
     { id: 'inbox', label: 'Inbox', path: '/inbox', icon: <InboxOutlinedIcon fontSize="small" />, count: headerData.myOpenCount },
     { id: 'kb', label: 'Knowledge base', path: '/knowledge_base', icon: <MenuBookOutlinedIcon fontSize="small" /> },
     { id: 'sla', label: 'SLA monitor',path: "/sla_monitoring", icon: <AccessTimeOutlinedIcon fontSize="small" />, count: headerData.breachedCount },
-    { id: 'ai-quality', label: 'AI quality', icon: <AutoAwesomeOutlinedIcon fontSize="small" /> },
+    { id: 'ai-quality', label: 'AI quality',path: "/ai_quality", icon: <AutoAwesomeOutlinedIcon fontSize="small" /> },
     { id: 'settings',path:"/settings", label: 'Settings', icon: <SettingsOutlinedIcon fontSize="small" /> },
   ];
 
