@@ -1,0 +1,258 @@
+/* AI quality page styles (content rendered inside WorkspaceLayout) */
+
+.siq-aq-kpis {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.siq-aq-kpi {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.siq-aq-kpi-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-3);
+  margin-bottom: 8px;
+}
+
+.siq-aq-kpi-val {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.siq-aq-kpi-val.is-ok {
+  color: var(--ok);
+}
+
+.siq-aq-kpi-val.is-wn {
+  color: var(--warn);
+}
+
+.siq-aq-kpi-val.is-bad {
+  color: var(--bad);
+}
+
+.siq-aq-kpi-sub {
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-top: 6px;
+}
+
+.siq-aq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.siq-aq-chart-box {
+  padding-top: 2px;
+}
+
+.siq-aq-svg-wrap {
+  position: relative;
+  width: 100%;
+  height: 215px;
+}
+
+.siq-aq-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-top: 10px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.siq-aq-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.siq-aq-legend-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.siq-aq-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.siq-aq-chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 15;
+  background: var(--th);
+  color: var(--th-ink);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  box-shadow: var(--shadow);
+  min-width: 155px;
+  white-space: nowrap;
+}
+
+.siq-aq-body {
+  padding-top: 2px;
+}
+
+.siq-aq-big-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.siq-aq-big {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.siq-aq-big-sub {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.siq-aq-meter {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.siq-aq-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+.siq-aq-meter-caption {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+.siq-aq-kv {
+  margin: 0;
+  padding: 2px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.siq-aq-kv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.siq-aq-kv-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.siq-aq-kv-row dt {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.siq-aq-kv-row dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.siq-aq-row {
+  cursor: pointer;
+}
+
+.siq-aq-row:hover td {
+  background: var(--primary-soft) !important;
+}
+
+.siq-aq-ticket-cell {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 240px;
+}
+
+.siq-aq-subject {
+  color: var(--ink);
+}
+
+.siq-aq-pg {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.siq-aq-pg-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.siq-aq-empty {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+@media (max-width: 1120px) {
+  .siq-aq-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .siq-aq-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .siq-aq-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -37,8 +37,8 @@ import {
   getUserName
 } from '../../../utils/userStorage'
 import { getRelativeTime } from '../../../utils/dateUtils'
-import { popularArticles } from '../../../data/popularArticles'
 import { Article } from '../../../types/article'
+import { getArticles } from '../../../services/articles/articleService'
 
 function CustomerDashboard () {
   const { logout } = useAuth()
@@ -62,6 +62,20 @@ function CustomerDashboard () {
   useEffect(() => {
     fetchCustomerTickets()
   }, [])
+  useEffect(() => {
+    fetchArticles()
+  }, [])
+
+  const [articles, setArticles] = useState<Article[]>([])
+
+  const fetchArticles = async () => {
+    try {
+      const response = await getArticles()
+      setArticles(response.content)
+    } catch (error) {
+      console.error('Failed to fetch articles:', error)
+    }
+  }
 
   const [messages, setMessages] = useState<TicketMessageResponse[]>([])
   const [messagesLoading, setMessagesLoading] = useState(false)
@@ -190,7 +204,7 @@ function CustomerDashboard () {
       return
     }
 
-    const matchedArticle = popularArticles.find(article =>
+    const matchedArticle = articles.find(article =>
       article.title.toLowerCase().includes(searchText)
     )
 
@@ -471,7 +485,7 @@ function CustomerDashboard () {
               ✨ AI-generated answer, based on our help articles
             </Typography>
 
-            {answerArticle.content.map((paragraph, index) => (
+            {/* {answerArticle.content.map((paragraph, index) => (
               <Typography
                 key={index}
                 sx={{
@@ -483,8 +497,19 @@ function CustomerDashboard () {
               >
                 {paragraph}
               </Typography>
-            ))}
+            ))} */}
             {/* Read more */}
+
+            <Typography
+              sx={{
+                fontSize: 15,
+                lineHeight: 1.7,
+                color: '#303846',
+                mb: 1.2
+              }}
+            >
+              {answerArticle.bodyMd}
+            </Typography>
             <Stack
               direction='row'
               sx={{ mb: 2, flexWrap: 'wrap', gap: 1, alignItems: 'center' }}
@@ -1194,7 +1219,7 @@ function CustomerDashboard () {
           </Typography>
 
           <Stack spacing={0.75}>
-            {popularArticles.map((article, index) => (
+            {articles.map((article, index) => (
               <Box
                 key={index}
                 onClick={() => setSelectedArticle(article)}
@@ -1274,7 +1299,7 @@ function CustomerDashboard () {
                   />
                 </Stack>
 
-                {selectedArticle.content.map((paragraph, index) => (
+                {/* {selectedArticle.content.map((paragraph, index) => (
                   <Typography
                     key={index}
                     sx={{
@@ -1286,7 +1311,18 @@ function CustomerDashboard () {
                   >
                     {paragraph}
                   </Typography>
-                ))}
+                ))} */}
+
+                <Typography
+                  sx={{
+                    fontSize: 15,
+                    lineHeight: 1.7,
+                    color: '#303846',
+                    mb: 1.2
+                  }}
+                >
+                  {selectedArticle.bodyMd}
+                </Typography>
               </DialogContent>
 
               <DialogActions

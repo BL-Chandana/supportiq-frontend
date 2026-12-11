@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
-
 :root {
   --bg: #F2F4F8;
   --surface: #FFFFFF;
@@ -28,8 +26,8 @@
   --th: #1F2937;
   --th-ink: #F3F5F8;
   --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 6px 18px rgba(16, 24, 40, 0.07);
-  --f-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --f-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --f-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -88,7 +86,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Sticky App Header */
+/* Sticky App Navbar */
 .siq-top {
   position: sticky;
   top: 0;
@@ -227,7 +225,7 @@
   flex-shrink: 0;
 }
 
-/* Main Shell */
+/* Main Shell: Fixed Sidebar + Dynamic Main Content */
 .siq-shell {
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr);
@@ -294,11 +292,11 @@
   line-height: 1.45;
 }
 
-/* Main View Header */
 .siq-main {
   min-width: 0;
 }
 
+/* Shared Page Header, Cards, Tables & MUI Theme Overrides */
 .siq-ph {
   display: flex;
   flex-wrap: wrap;
@@ -320,75 +318,10 @@
   margin: 0;
   color: var(--ink-2);
   font-size: 14px;
-}
-
-/* KPI Grid */
-.siq-kpis {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.siq-kpi {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 14px 16px;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  transition: border-color 0.15s ease;
-}
-
-.siq-kpi.is-click {
-  cursor: pointer;
-}
-
-.siq-kpi.is-click:hover {
-  border-color: var(--primary);
-}
-
-.siq-kpi-label {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--ink-2);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.siq-kpi-value {
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-  line-height: 1.25;
-}
-
-.siq-kpi.is-ok .siq-kpi-value {
-  color: var(--ok);
-}
-
-.siq-kpi.is-wn .siq-kpi-value {
-  color: var(--warn);
-}
-
-.siq-kpi.is-bad .siq-kpi-value {
-  color: var(--bad);
-}
-
-.siq-kpi-sub {
-  font-size: 12px;
-  color: var(--ink-3);
-}
-
-/* Cards & Charts */
-.siq-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-  gap: 16px;
-  margin-bottom: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
 
 .siq-card {
@@ -420,67 +353,14 @@
   color: var(--ink-3);
 }
 
-.siq-chart-box {
-  position: relative;
-  height: 250px;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-.siq-chart-box.is-short {
-  height: 210px;
-}
-
-.siq-svg-wrap {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-}
-
-.siq-legend {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 14px;
-  padding-top: 8px;
-  font-size: 12px;
-  color: var(--ink-2);
-}
-
-.siq-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.siq-legend-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.siq-chart-tooltip {
-  position: absolute;
-  pointer-events: none;
-  background: var(--th);
-  color: var(--th-ink);
-  padding: 8px 10px;
-  border-radius: 6px;
-  font-size: 12px;
-  line-height: 1.45;
-  box-shadow: var(--shadow);
-  z-index: 15;
-  white-space: nowrap;
-}
-
-/* Table */
 .siq-table-wrap {
   overflow-x: auto;
   background: var(--surface);
   border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.siq-card .siq-table-wrap {
   border-radius: 8px;
 }
 
@@ -515,6 +395,7 @@
   border-bottom: 0 !important;
   color: var(--ink) !important;
   font-size: 13px !important;
+  vertical-align: middle;
 }
 
 .siq-table-body tr:nth-of-type(even) td {
@@ -524,11 +405,46 @@
 .siq-pill {
   display: inline-flex;
   align-items: center;
+  gap: 4px;
+  white-space: nowrap;
   border-radius: 12px;
-  padding: 1px 9px;
+  padding: 2px 9px;
   font-size: 12px;
   font-weight: 600;
-  white-space: nowrap;
+}
+
+/* Sync MUI TextField & Select colors with light/dark theme variables */
+.siq-app .MuiOutlinedInput-root {
+  color: var(--ink) !important;
+  background-color: var(--surface);
+}
+
+.siq-app .MuiOutlinedInput-input,
+.siq-app .MuiSelect-select {
+  color: var(--ink) !important;
+  -webkit-text-fill-color: var(--ink) !important;
+}
+
+.siq-app .MuiOutlinedInput-input::placeholder {
+  color: var(--ink) !important;
+  opacity: 0.78 !important;
+  -webkit-text-fill-color: var(--ink) !important;
+}
+
+.siq-app .MuiOutlinedInput-notchedOutline {
+  border-color: var(--line-2) !important;
+}
+
+.siq-app .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
+  border-color: var(--ink-3) !important;
+}
+
+.siq-app .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: var(--primary) !important;
+}
+
+.siq-app .MuiSelect-icon {
+  color: var(--ink-2) !important;
 }
 
 @media (max-width: 960px) {
@@ -554,10 +470,6 @@
   .siq-search-wrap {
     flex: 1 1 100%;
     width: 100%;
-  }
-
-  .siq-grid {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .siq-ph h2 {
