@@ -74,32 +74,32 @@ const AI_REL_THRESHOLD = 0.5;
 
 const CATS: Category[] = [
   {
-    k: 'billing',
+    k: 'Billing & payments',
     n: 'Billing & payments',
     subj: ['Charged twice for order #{o}', 'Refund not received after 7 days', 'GST number wrong on invoice for #{o}', 'UPI payment failed but money deducted'],
   },
   {
-    k: 'orders',
+    k: 'Orders & delivery',
     n: 'Orders & delivery',
     subj: ['Order #{o} stuck in transit', 'Package marked delivered but not received', 'Change delivery address for #{o}', 'Delivery delayed again for #{o}'],
   },
   {
-    k: 'returns',
+    k: 'Returns & refunds',
     n: 'Returns & refunds',
     subj: ['Return pickup not scheduled for #{o}', 'Item arrived damaged', 'Exchange for a different size', 'Is order #{o} still within the return window?'],
   },
   {
-    k: 'account',
+    k: 'Account & login',
     n: 'Account & login',
     subj: ['Cannot log in after password reset', 'OTP not arriving on my phone', 'Please delete my account', 'Two accounts with the same email'],
   },
   {
-    k: 'technical',
+    k: 'Website & app issues',
     n: 'Website & app issues',
     subj: ['App crashes on the payment page', 'Coupon code not applying at checkout', 'Checkout very slow this week', 'Error 502 on order history page'],
   },
   {
-    k: 'product',
+    k: 'Product questions',
     n: 'Product questions',
     subj: ['Is this charger compatible with my laptop?', 'Warranty terms for wireless earbuds', 'When will size M be back in stock?', 'Difference between Pro and Lite plans'],
   },
@@ -627,15 +627,18 @@ const KnowledgebasePage: React.FC = () => {
                   >
                     Publish
                   </Button>
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    disabled={saving}
-                    onClick={() => handleStoreArticle('DRAFT')}
-                    sx={{ textTransform: 'none', fontWeight: 600 }}
-                  >
-                    Save draft
-                  </Button>
+                {selectedArticleId !== null &&
+  articles.find((article) => article.id === selectedArticleId)?.status !== 'PUBLISHED' && (
+    <Button
+      variant="outlined"
+      size="small"
+      disabled={saving}
+      onClick={() => handleStoreArticle('DRAFT')}
+      sx={{ textTransform: 'none', fontWeight: 600 }}
+    >
+      Save draft
+    </Button>
+  )}
                   <Button
                     variant="text"
                     size="small"
