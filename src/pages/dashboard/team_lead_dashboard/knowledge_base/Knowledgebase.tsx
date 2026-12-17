@@ -24,7 +24,7 @@ import {
   Typography,
 } from '@mui/material';
 import './Knowledgebase.css';
-import { createArticle, getArticles, updateArticle } from '../../../../services/articles/articleService';
+import { createArticle, getArticles, KnowledgeBaseSearchResult, searchArticles, updateArticle } from '../../../../services/articles/articleService';
 import { Article } from '../../../../types/article';
 import { getRelativeTime } from '../../../../utils/dateUtils';
 
@@ -70,7 +70,7 @@ const POL: Record<Priority, { frt: number; res: number }> = {
   P3: { frt: 480, res: 4320 },
   P4: { frt: 1440, res: 7200 },
 };
-const AI_REL_THRESHOLD = 0.5;
+//const AI_REL_THRESHOLD = 0.5;
 
 const CATS: Category[] = [
   {
@@ -136,37 +136,37 @@ const formatUpdatedAt = (dateString?: string | null) => {
   return getRelativeTime(dateString);
 };
 
-const STOP = new Set(
-  'a an the is are was were be to of for on in at my me i it this that and or but with from your you we our can do does did not no have has how what when why will would should please hi hello order still just also any its they them there yesterday today'.split(
-    ' '
-  )
-);
-const extractWords = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/#?\d+/g, ' ')
-    .split(/[^a-z]+/)
-    .filter((w) => w.length > 2 && !STOP.has(w));
-const stemWord = (w: string) => w.replace(/(ing|ed|es|s)$/, '');
+// const STOP = new Set(
+//   'a an the is are was were be to of for on in at my me i it this that and or but with from your you we our can do does did not no have has how what when why will would should please hi hello order still just also any its they them there yesterday today'.split(
+//     ' '
+//   )
+// );
+// const extractWords = (s: string) =>
+//   s
+//     .toLowerCase()
+//     .replace(/#?\d+/g, ' ')
+//     .split(/[^a-z]+/)
+//     .filter((w) => w.length > 2 && !STOP.has(w));
+// const stemWord = (w: string) => w.replace(/(ing|ed|es|s)$/, '');
 
-function retrieveKb(query: string, articles: Article[]) {
-  const qs = [...new Set(extractWords(query).map(stemWord))];
-  if (!qs.length) return [];
-  return articles
-    .map((a) => {
-      const tw = new Set(extractWords(a.title ?? '').map(stemWord));
-      const bw = new Set(extractWords(a.bodyMd ?? '').map(stemWord));
-      let m = 0;
-      qs.forEach((w) => {
-        if (tw.has(w)) m += 2;
-        else if (bw.has(w)) m += 1;
-      });
-      const score = m ? Math.round((0.3 + 0.66 * (1 - Math.exp(-m / 3))) * 100) / 100 : 0;
-      return { a, score };
-    })
-    .filter((x) => x.score > 0)
-    .sort((x, y) => y.score - x.score);
-}
+// function retrieveKb(query: string, articles: Article[]) {
+//   const qs = [...new Set(extractWords(query).map(stemWord))];
+//   if (!qs.length) return [];
+//   return articles
+//     .map((a) => {
+//       const tw = new Set(extractWords(a.title ?? '').map(stemWord));
+//       const bw = new Set(extractWords(a.bodyMd ?? '').map(stemWord));
+//       let m = 0;
+//       qs.forEach((w) => {
+//         if (tw.has(w)) m += 2;
+//         else if (bw.has(w)) m += 1;
+//       });
+//       const score = m ? Math.round((0.3 + 0.66 * (1 - Math.exp(-m / 3))) * 100) / 100 : 0;
+//       return { a, score };
+//     })
+//     .filter((x) => x.score > 0)
+//     .sort((x, y) => y.score - x.score);
+// }
 
  
 function generateSampleTicketSummaries(): TicketSummary[] {
@@ -257,12 +257,17 @@ const KnowledgebasePage: React.FC = () => {
   const [edVis, setEdVis] = useState<ArticleVisibility>('PUBLIC');
   const [edBody, setEdBody] = useState('');
   const [testQuery, setTestQuery] = useState('refund has not reached my account');
+  const [retrievalResults, setRetrievalResults] = useState<KnowledgeBaseSearchResult[]>([])
+const [retrievalThreshold, setRetrievalThreshold] = useState(0.5)
+const [retrievalLoading, setRetrievalLoading] = useState(false)
+const [retrievalError, setRetrievalError] = useState('')
   const [previewArticle, setPreviewArticle] = useState<Article | null>(null);
   const [sortBy, setSortBy] = useState<KbSortKey>('title');
   const [sortAsc, setSortAsc] = useState(true);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [toastSeverity, setToastSeverity] = useState<'success' | 'error' | 'info'>('info');
   const titleInputRef = useRef<HTMLInputElement | null>(null);
+
 
   const showToast = useCallback((message: string, severity: 'success' | 'error' | 'info' = 'info') => {
     setToastSeverity(severity);
@@ -330,7 +335,32 @@ const KnowledgebasePage: React.FC = () => {
     });
   }, [articles, sortBy, sortAsc]);
 
-  const retrievalResults = useMemo(() => retrieveKb(testQuery, publishedArticles), [testQuery, publishedArticles]);
+  //const retrievalResults = useMemo(() => retrieveKb(testQuery, publishedArticles), [testQuery, publishedArticles]);
+  const handleTestRetrieval = async () => {
+  if (!testQuery.trim()) {
+    setRetrievalResults([])
+    setRetrievalError('Please enter a search query.')
+    return
+  }
+
+  try {
+    setRetrievalLoading(true)
+    setRetrievalError('')
+
+    const response = await searchArticles(testQuery.trim())
+
+    setRetrievalResults(response.results)
+    setRetrievalThreshold(response.threshold)
+  } catch (error) {
+    console.error('Test retrieval failed:', error)
+    setRetrievalError(
+      error instanceof Error ? error.message : 'Failed to retrieve articles.'
+    )
+    setRetrievalResults([])
+  } finally {
+    setRetrievalLoading(false)
+  }
+}
 
   const handleSort = (key: KbSortKey) => {
     if (sortBy === key) {
@@ -656,63 +686,108 @@ const KnowledgebasePage: React.FC = () => {
             </section>
           )}
 
-          <section className="siq-card">
-            <h3 style={{ marginBottom: 10 }}>Test retrieval</h3>
-            <label className="siq-fld">
-              <span>Ask the way a customer would</span>
-              <TextField
-                size="small"
-                type="search"
-                fullWidth
-                value={testQuery}
-                onChange={(e) => setTestQuery(e.target.value)}
-              />
-            </label>
+          
+<section className="siq-card">
+  <h3 style={{ marginBottom: 10 }}>Test retrieval</h3>
 
-            <div className="siq-ret-list">
-              {retrievalResults.length > 0 ? (
-                retrievalResults.slice(0, 4).map((x) => {
-                  const above = x.score >= AI_REL_THRESHOLD;
-                  return (
-                    <div key={x.a.id}>
-                      <div className="siq-ret-row">
-                        <button type="button" className="siq-link-btn" onClick={() => setPreviewArticle(x.a)}>
-                          {x.a.title}
-                        </button>
-                        <Box sx={{ flex: 1 }} />
-                        <span
-                          className="siq-mono"
-                          style={{
-                            fontSize: 12,
-                            fontWeight: above ? 600 : 400,
-                            color: above ? 'var(--ok)' : 'var(--ink-2)',
-                          }}
-                        >
-                          {x.score.toFixed(2)}
-                        </span>
-                      </div>
-                      <div className="siq-meter">
-                        <i
-                          style={{
-                            width: `${Math.max(0, Math.min(100, x.score * 100))}%`,
-                            backgroundColor: above ? 'var(--ok)' : 'var(--nm)',
-                          }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })
-              ) : (
-                <Typography sx={{ fontSize: 13.5, color: 'var(--ink-2)' }}>
-                  No article matches. This would be a no-grounded-answer case.
-                </Typography>
-              )}
+  <label className="siq-fld">
+    <span>Ask the way a customer would</span>
+    <TextField
+      size="small"
+      type="search"
+      fullWidth
+      value={testQuery}
+      onChange={(e) => setTestQuery(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') {
+          handleTestRetrieval()
+        }
+      }}
+    />
+  </label>
+
+  <Button
+    variant="contained"
+    size="small"
+    onClick={handleTestRetrieval}
+    disabled={retrievalLoading}
+    sx={{ mt: 1, textTransform: 'none' }}
+  >
+    {retrievalLoading ? 'Searching...' : 'Search'}
+  </Button>
+
+  {retrievalError && (
+    <Typography sx={{ color: 'error.main', fontSize: 13, mt: 1 }}>
+      {retrievalError}
+    </Typography>
+  )}
+
+  <div className="siq-ret-list">
+    {retrievalLoading ? (
+      <Typography sx={{ fontSize: 13.5 }}>
+        Searching articles...
+      </Typography>
+    ) : retrievalResults.length > 0 ? (
+      retrievalResults.slice(0, 4).map((x) => {
+        const above = x.aboveThreshold
+
+        return (
+          <div key={x.articleId}>
+            <div className="siq-ret-row">
+              <button
+                type="button"
+                className="siq-link-btn"
+                onClick={() => {
+                  const article = articles.find(
+                    (a) => a.id === x.articleId
+                  )
+                  if (article) setPreviewArticle(article)
+                }}
+              >
+                {x.title}
+              </button>
+
+              <Box sx={{ flex: 1 }} />
+
+              <span
+                className="siq-mono"
+                style={{
+                  fontSize: 12,
+                  fontWeight: above ? 600 : 400,
+                  color: above ? 'var(--ok)' : 'var(--ink-2)',
+                }}
+              >
+                {x.relevanceScore.toFixed(2)}
+              </span>
             </div>
 
-            <p className="siq-card-f">
-              Articles at or above {AI_REL_THRESHOLD.toFixed(2)} relevance can be used in drafts. Change the threshold in Settings.
-            </p>
-          </section>
+            <div className="siq-meter">
+              <i
+                style={{
+                  width: `${Math.max(
+                    0,
+                    Math.min(100, x.relevanceScore * 100)
+                  )}%`,
+                  backgroundColor: above ? 'var(--ok)' : 'var(--nm)',
+                }}
+              />
+            </div>
+          </div>
+        )
+      })
+    ) : (
+      <Typography sx={{ fontSize: 13.5, color: 'var(--ink-2)' }}>
+        No article matches. This would be a no-grounded-answer case.
+      </Typography>
+    )}
+  </div>
+
+  <p className="siq-card-f">
+    Articles at or above {retrievalThreshold.toFixed(2)} relevance can be
+    used in drafts.
+  </p>
+</section>
+
         </div>
       </div>
 

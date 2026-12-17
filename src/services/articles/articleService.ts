@@ -33,3 +33,27 @@ export const updateArticle = async (
     body: JSON.stringify(articleData)
   })
 }
+
+
+export interface KnowledgeBaseSearchResult {
+  articleId: string
+  title: string
+  relevanceScore: number
+  aboveThreshold: boolean
+}
+
+export interface KnowledgeBaseSearchResponse {
+  threshold: number
+  results: KnowledgeBaseSearchResult[]
+}
+
+export const searchArticles = async (
+  query: string
+): Promise<KnowledgeBaseSearchResponse> => {
+  return apiRequest<KnowledgeBaseSearchResponse>(
+    `/api/v1/kb/search?q=${encodeURIComponent(query)}`,
+    {
+      method: 'GET'
+    }
+  )
+}
