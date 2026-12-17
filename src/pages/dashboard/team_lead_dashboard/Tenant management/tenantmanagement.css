@@ -1,0 +1,108 @@
+/* Tenant Management page styles (rendered inside WorkspaceLayout) */
+
+.siq-tm-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-bottom: 12px;
+}
+
+.siq-tm-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.siq-tm-pill.is-active {
+  background: rgba(14, 143, 99, 0.14);
+  color: var(--ok);
+}
+
+.siq-tm-pill.is-suspended {
+  background: rgba(196, 106, 6, 0.15);
+  color: var(--warn);
+}
+
+.siq-tm-pill.is-neutral {
+  background: var(--surface-2);
+  color: var(--ink-2);
+  border: 1px solid var(--line);
+}
+
+.siq-tm-notice {
+  padding: 11px 14px;
+  border-radius: 8px;
+  background: var(--primary-soft);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.45;
+  margin-bottom: 14px;
+}
+
+.siq-tm-formgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.siq-tm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.siq-tm-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.siq-tm-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.siq-tm-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.siq-tm-detail-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+}
+
+.siq-tm-detail-value {
+  font-size: 13.5px;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.siq-tm-empty {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .siq-tm-formgrid,
+  .siq-tm-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

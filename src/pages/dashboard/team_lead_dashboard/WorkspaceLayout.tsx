@@ -24,6 +24,9 @@ import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
 import AccessTimeOutlinedIcon from '@mui/icons-material/AccessTimeOutlined';
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
+import BusinessOutlinedIcon from '@mui/icons-material/BusinessOutlined';
+import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined';
+import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
 import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined';
 import './WorkspaceLayout.css';
 import { useAuth } from '../../../auth/AuthProvider';
@@ -32,7 +35,16 @@ import { getUserName } from '../../../utils/userStorage';
 type Priority = 'P1' | 'P2' | 'P3' | 'P4';
 type TicketStatus = 'New' | 'Open' | 'Pending' | 'Resolved' | 'Closed';
 type SlaState = 'On track' | 'At risk' | 'Breached' | 'Paused' | 'Met' | 'Missed';
-type NavId = 'dashboard' | 'inbox' | 'kb' | 'sla' | 'ai-quality' | 'settings';
+type NavId =
+  | 'dashboard'
+  | 'inbox'
+  | 'kb'
+  | 'sla'
+  | 'ai-quality'
+  | 'tenant-management'
+  | 'users'
+  | 'teams'
+  | 'settings';
 
 interface HeaderTicketSummary {
   id: number;
@@ -269,6 +281,9 @@ const WorkspaceLayout: React.FC = () => {
     if (location.pathname.startsWith('/knowledge_base')) return 'kb';
     if (location.pathname.startsWith('/sla')) return 'sla';
     if (location.pathname.startsWith('/ai_quality')) return 'ai-quality';
+    if (location.pathname.startsWith('/tenant_management')) return 'tenant-management';
+    if (location.pathname.startsWith('/users')) return 'users';
+    if (location.pathname.startsWith('/teams')) return 'teams';
     if (location.pathname.startsWith('/settings')) return 'settings';
     return 'dashboard';
   }, [location.pathname]);
@@ -289,6 +304,9 @@ const WorkspaceLayout: React.FC = () => {
     { id: 'kb', label: 'Knowledge base', path: '/knowledge_base', icon: <MenuBookOutlinedIcon fontSize="small" /> },
     { id: 'sla', label: 'SLA monitor',path: "/sla_monitoring", icon: <AccessTimeOutlinedIcon fontSize="small" />, count: headerData.breachedCount },
     { id: 'ai-quality', label: 'AI quality',path: "/ai_quality", icon: <AutoAwesomeOutlinedIcon fontSize="small" /> },
+    { id: 'tenant-management', label: 'Tenant Management', path: '/tenant_management', icon: <BusinessOutlinedIcon fontSize="small" /> },
+    { id: 'users', label: 'Users', path: '/users', icon: <PeopleOutlinedIcon fontSize="small" /> },
+    { id: 'teams', label: 'Teams', path: '/teams', icon: <GroupsOutlinedIcon fontSize="small" /> },
     { id: 'settings',path:"/settings", label: 'Settings', icon: <SettingsOutlinedIcon fontSize="small" /> },
   ];
 

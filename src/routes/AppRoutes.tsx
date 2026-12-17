@@ -9,6 +9,9 @@ import KnowledgebasePage from '../pages/dashboard/team_lead_dashboard/knowledge_
 import WorkspaceLayout from '../pages/dashboard/team_lead_dashboard/WorkspaceLayout'
 import SLAMonitor from '../pages/dashboard/team_lead_dashboard/slamonitering/SLAMonitor'
 import AIquality from '../pages/dashboard/team_lead_dashboard/aiquality/AIquality'
+import TenantManagement from '../pages/dashboard/team_lead_dashboard/Tenant management/tenantmanagement'
+import Users from '../pages/dashboard/team_lead_dashboard/Users/users'
+import Teams from '../pages/dashboard/team_lead_dashboard/Teams/teams'
 
 const AppRoutes = () => {
   return (
@@ -46,6 +49,9 @@ const AppRoutes = () => {
         <Route path='/settings' element={<Settings />} />
         <Route path='/sla_monitoring' element={<SLAMonitor />} />
         <Route path='/ai_quality' element={<AIquality />} />
+        <Route path='/tenant_management' element={<TenantManagement />} />
+        <Route path='/users' element={<Users />} />
+        <Route path='/teams' element={<Teams />} />
       </Route>
     </Routes>
   )
